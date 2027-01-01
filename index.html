@@ -1443,6 +1443,16 @@
       }
 
       let customPrograms = loadJSON(STORAGE_CUSTOM, []);
+      // Program bawaan disalin sekali agar bisa diedit dan dihapus
+      function addDefaultPrograms() {
+        const missing = BUILTIN_PROGRAMS.filter(b => !customPrograms.some(p => p.id === b.id));
+        customPrograms = [...JSON.parse(JSON.stringify(missing)), ...customPrograms];
+        saveJSON(STORAGE_CUSTOM, customPrograms);
+      }
+      if (!loadJSON('workoutku_v4_seeded', false)) {
+        addDefaultPrograms();
+        saveJSON('workoutku_v4_seeded', true);
+      }
       let historyLog = loadJSON(STORAGE_HISTORY, []);
       let mediaUrls = loadJSON(STORAGE_MEDIA_URLS, {}); // { exId: { url, type } }
       let apiMap = loadJSON(STORAGE_API_MAP, {}); // { exId: { url, name } }
@@ -1734,8 +1744,7 @@
       function renderPrograms() {
         const grid = document.getElementById('programs-grid');
         const all = [
-          ...BUILTIN_PROGRAMS.map(p => ({ ...p, isCustom: false })),
-          ...customPrograms.map(p => ({ ...p, level: 'Custom', desc: `${p.rounds} set • Istirahat ${p.rest} detik`, isCustom: true }))
+          ...customPrograms.map(p => ({ ...p, level: p.level || 'Custom', desc: p.desc || `${p.rounds} set • Istirahat ${p.rest} detik`, isCustom: true }))
         ];
 
         grid.innerHTML = all.map(p => {
@@ -1752,10 +1761,34 @@
               </div>
               <div style="margin-top:auto; display:flex; gap:8px;">
                 <button type="button" class="btn btn-primary" style="flex:1;" data-start-prog="${p.id}">Mulai Latihan</button>
+                <button type="button" class="btn btn-secondary" data-p-edit="${p.id}">Edit</button>
+                <button type="button" class="btn btn-danger" data-p-del="${p.id}">Hapus</button>
               </div>
             </div>
           `;
         }).join('');
+
+        const savedBtn = (attr, id) => document.querySelector(`#saved-custom-list [${attr}="${id}"]`);
+        grid.querySelectorAll('[data-p-edit]').forEach(btn => btn.addEventListener('click', () => {
+          renderSavedCustom();
+          savedBtn('data-c-edit', btn.dataset.pEdit).click();
+          switchTab('builder');
+          window.scrollTo(0, 0);
+        }));
+        grid.querySelectorAll('[data-p-del]').forEach(btn => btn.addEventListener('click', () => {
+          const p = customPrograms.find(x => x.id === btn.dataset.pDel);
+          if (!p || !confirm(`Hapus program "${p.name}"?`)) return;
+          renderSavedCustom();
+          savedBtn('data-c-del', p.id).click();
+        }));
+        if (BUILTIN_PROGRAMS.some(b => !customPrograms.some(p => p.id === b.id))) {
+          grid.insertAdjacentHTML('beforeend', '<button type="button" class="btn btn-secondary" data-restore>Pulihkan program bawaan</button>');
+          grid.querySelector('[data-restore]').addEventListener('click', () => {
+            addDefaultPrograms();
+            renderPrograms();
+            renderSavedCustom();
+          });
+        }
 
         grid.querySelectorAll('[data-start-prog]').forEach(btn => {
           btn.addEventListener('click', () => {
