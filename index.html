@@ -1,0 +1,2459 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <title>WorkoutKu — Panduan Bodyweight Full-Body PWA</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --bg-soft: #0f1625;
+      --card: #111827;
+      --card-hover: #161f33;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --nav-h: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* Layout Shell */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 13, 22, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #052e16;
+      font-weight: 900;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+    }
+
+    .brand-text h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+      line-height: 1.15;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    /* Desktop Top Tabs */
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .nav-btn {
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-btn.active {
+      background: var(--emerald);
+      color: #042f2e;
+      font-weight: 700;
+    }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(17, 24, 39, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    .mobile-nav .nav-btn {
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      font-size: 10px;
+      border-radius: 10px;
+    }
+
+    .mobile-nav .nav-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .mobile-nav .nav-btn.active {
+      background: transparent;
+      color: var(--emerald);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px calc(var(--nav-h) + 32px);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .section-head p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12px;
+    }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #042f2e;
+    }
+
+    .btn-primary:hover {
+      background: #34d399;
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+    }
+
+    .btn-secondary:hover {
+      background: #283548;
+    }
+
+    .btn-danger {
+      background: var(--rose-soft);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.25);
+    }
+
+    .btn-sky {
+      background: var(--sky-soft);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-sky:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Cards & Grids */
+    .grid-programs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .grid-exercises {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .card:hover {
+      border-color: #334155;
+    }
+
+    .card-clickable {
+      cursor: pointer;
+    }
+
+    .card-clickable:hover {
+      background: var(--card-hover);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    /* Badges & Tags */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-emerald { background: var(--emerald-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-rose { background: var(--rose-soft); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.3); }
+    .badge-amber { background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-sky { background: var(--sky-soft); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .badge-slate { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+
+    /* Strict Media Container */
+    .media-stage {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 220px;
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .media-stage.stage-lg {
+      max-height: 340px;
+    }
+
+    .media-stage img,
+    .media-stage video {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .poster-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      gap: 8px;
+      background: radial-gradient(circle at center, rgba(16, 185, 129, 0.08), transparent 70%);
+    }
+
+    .poster-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: #131d31;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--emerald);
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .poster-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .poster-sub {
+      font-size: 11px;
+      color: var(--dim);
+    }
+
+    /* Filter Pills & Search */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+
+    .input:focus {
+      border-color: var(--emerald);
+    }
+
+    .pill-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      color: #fff;
+      border-color: #334155;
+    }
+
+    .pill.active {
+      background: var(--emerald);
+      color: #042f2e;
+      border-color: var(--emerald);
+      font-weight: 700;
+    }
+
+    /* Anatomy SVG Mini Box */
+    .anatomy-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: #0a101d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .anatomy-fig {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .anatomy-fig span {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .anatomy-svg {
+      width: 58px;
+      height: 112px;
+    }
+
+    .anatomy-svg.sm {
+      width: 46px;
+      height: 88px;
+    }
+
+    /* Builder Layout */
+    .builder-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .builder-item {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .builder-item-info {
+      min-width: 140px;
+      flex: 1;
+    }
+
+    .builder-item-info strong {
+      font-size: 13px;
+      color: #fff;
+      display: block;
+    }
+
+    .builder-item-info small {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .builder-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .builder-controls input[type="number"] {
+      width: 64px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid #334155;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .builder-controls select {
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid #334155;
+      font-size: 12px;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #1e293b;
+      color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .icon-btn:hover { background: #334155; }
+    .icon-btn.del { background: var(--rose-soft); color: #fda4af; }
+
+    /* Media Asset List */
+    .media-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .media-row-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .media-url-bar {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Progress Stats */
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--emerald);
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .history-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-head h3 {
+      font-size: 19px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    /* Full-Screen Active Player */
+    .player-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: var(--bg);
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .player-overlay.open {
+      display: flex;
+    }
+
+    .player-inner {
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--emerald);
+      transition: width 0.25s ease;
+    }
+
+    .timer-ring-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 0;
+      gap: 6px;
+    }
+
+    .timer-circle {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-circle svg {
+      width: 132px;
+      height: 132px;
+      transform: rotate(-90deg);
+    }
+
+    .timer-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-text strong {
+      font-size: 32px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .timer-text span {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .player-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-h) + 16px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 13px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 640px) {
+      .grid-programs { grid-template-columns: repeat(2, 1fr); }
+      .grid-exercises { grid-template-columns: repeat(2, 1fr); }
+      .toolbar { flex-direction: row; align-items: center; }
+      .toolbar .input { max-width: 280px; }
+    }
+
+    @media (min-width: 900px) {
+      .desktop-nav { display: flex; }
+      .mobile-nav { display: none; }
+      .container { padding-bottom: 40px; }
+      .toast { bottom: 24px; }
+      .grid-exercises { grid-template-columns: repeat(3, 1fr); }
+      .builder-grid { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
+    }
+  </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#090d16">
+<link rel="apple-touch-icon" href="icons/192.png">
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">W</div>
+        <div class="brand-text">
+          <h1>WorkoutKu</h1>
+          <p>Bodyweight Full-Body PWA</p>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="desktop-nav" aria-label="Navigasi utama">
+        <button type="button" class="nav-btn active" data-tab="programs">Program</button>
+        <button type="button" class="nav-btn" data-tab="library">Gerakan &amp; Otot</button>
+        <button type="button" class="nav-btn" data-tab="builder">Buat Custom</button>
+        <button type="button" class="nav-btn" data-tab="media">Media Aset</button>
+        <button type="button" class="nav-btn" data-tab="progress">Progres</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- TAB 1: PROGRAM -->
+    <section id="tab-programs" class="tab-panel active">
+      <div class="section-head">
+        <div>
+          <h2>Program Latihan</h2>
+          <p>Pilih program siap pakai tanpa alat atau jalankan menu custom milikmu.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-go-builder">+ Buat Custom</button>
+      </div>
+      <div id="programs-grid" class="grid-programs"></div>
+    </section>
+
+    <!-- TAB 2: GERAKAN & OTOT -->
+    <section id="tab-library" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h2>Gerakan &amp; Otot</h2>
+          <p>24 gerakan bodyweight dalam 6 kategori lengkap dengan peta otot depan &amp; belakang.</p>
+        </div>
+        <div class="badge-row">
+          <span class="badge badge-rose">● Otot Utama</span>
+          <span class="badge badge-amber">● Otot Pendukung</span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="lib-search" class="input" placeholder="Cari gerakan atau otot..." />
+        <div id="lib-filters" class="pill-bar"></div>
+      </div>
+
+      <div id="library-grid" class="grid-exercises"></div>
+    </section>
+
+    <!-- TAB 3: BUAT CUSTOM -->
+    <section id="tab-builder" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h2>Buat Custom Workout</h2>
+          <p>Susun menu latihan sendiri, atur repetisi/durasi, jumlah set, dan waktu istirahat.</p>
+        </div>
+      </div>
+
+      <div class="builder-grid">
+        <!-- Form -->
+        <div class="card">
+          <div class="form-group">
+            <label class="form-label" for="custom-name">Nama Program</label>
+            <input id="custom-name" type="text" class="input" placeholder="Mis. Latihan Pagi 15 Menit" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="custom-rounds">Jumlah Set / Putaran</label>
+              <input id="custom-rounds" type="number" class="input" min="1" max="10" value="2" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="custom-rest">Istirahat (detik)</label>
+              <input id="custom-rest" type="number" class="input" min="5" max="180" value="30" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Tambah Gerakan</label>
+            <div style="display:flex; gap:8px;">
+              <select id="custom-add-select" class="input" style="flex:1;"></select>
+              <button type="button" id="custom-add-btn" class="btn btn-primary btn-sm">+ Tambah</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Daftar Gerakan Terpilih</label>
+            <div id="custom-items-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="custom-save-btn" class="btn btn-primary" style="flex:1;">Simpan Program</button>
+            <button type="button" id="custom-reset-btn" class="btn btn-secondary">Reset</button>
+          </div>
+        </div>
+
+        <!-- Saved Custom Programs -->
+        <div class="card">
+          <h3 style="font-size:15px; font-weight:800; color:#fff;">Program Custom Tersimpan</h3>
+          <div id="saved-custom-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MEDIA ASET -->
+    <section id="tab-media" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h2>Media Aset (Video / GIF)</h2>
+          <p>Upload video/GIF lokal (IndexedDB), tempel URL langsung, atau sinkronkan GIF dari API.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="btn-sync-api" class="btn btn-sky btn-sm">Unduh semua animasi untuk offline</button>
+          <button type="button" id="btn-clear-api" class="btn btn-secondary btn-sm">Reset Cache API</button>
+        </div>
+      </div>
+
+      <div id="api-status-bar" class="card" style="flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:14px; padding:12px 16px;">
+        <span style="font-size:12px; color:var(--muted);" id="api-status-text">Status API: Belum disinkronkan (menggunakan poster bersih jika tidak ada media).</span>
+        <span class="badge badge-slate" id="api-status-badge">Siap</span>
+      </div>
+
+      <div id="media-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </section>
+
+    <!-- TAB 5: PROGRES -->
+    <section id="tab-progress" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h2>Progres Latihan</h2>
+          <p>Riwayat sesi latihan tersimpan otomatis di perangkat ini.</p>
+        </div>
+        <button type="button" id="btn-clear-history" class="btn btn-danger btn-sm">Hapus Riwayat</button>
+      </div>
+
+      <div class="grid-stats">
+        <div class="stat-card">
+          <div class="stat-val" id="stat-sessions">0</div>
+          <div class="stat-label">Total Sesi</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-minutes">0</div>
+          <div class="stat-label">Total Menit</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-streak">0</div>
+          <div class="stat-label">Streak Hari</div>
+        </div>
+      </div>
+
+      <div id="history-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Tabs -->
+  <nav class="mobile-nav" aria-label="Navigasi bawah">
+    <button type="button" class="nav-btn active" data-tab="programs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Program</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="library">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5h11M6.5 17.5h11M4 12h16M7 4v16M17 4v16"/></svg>
+      <span>Gerakan</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="builder">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+      <span>Custom</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="media">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><polygon points="10,9 15,12 10,15" fill="currentColor" stroke="none"/></svg>
+      <span>Media</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="progress">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <span>Progres</span>
+    </button>
+  </nav>
+
+  <!-- Exercise Detail Modal -->
+  <div id="detail-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <span class="badge badge-emerald" id="detail-category" style="margin-bottom:6px;">Kategori</span>
+          <h3 id="detail-name">Nama Gerakan</h3>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="detail-close">Tutup</button>
+      </div>
+      <div class="media-stage stage-lg" id="detail-media"></div>
+      <div class="badge-row" id="detail-muscles"></div>
+      <div id="detail-anatomy"></div>
+      <div style="background:#0a101d; border:1px solid var(--border); border-radius:12px; padding:12px;">
+        <p style="font-size:11px; font-weight:700; color:var(--emerald); text-transform:uppercase; margin-bottom:4px;">Tips Teknik</p>
+        <p id="detail-tips" style="font-size:13px; color:#cbd5e1;"></p>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted);">
+        <span>Target standar: <strong id="detail-default" style="color:#fff;">-</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Workout Player Overlay -->
+  <div id="player-overlay" class="player-overlay" role="dialog" aria-modal="true">
+    <div class="player-inner">
+      <div class="player-top">
+        <div>
+          <div style="font-size:11px; color:var(--emerald); font-weight:700;" id="player-prog-name">Program</div>
+          <div style="font-size:13px; color:var(--muted);" id="player-step-label">Gerakan 1 / 1</div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="player-exit-btn">Keluar</button>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="player-progress-bar" style="width:0%;"></div>
+      </div>
+
+      <!-- Active Exercise View -->
+      <div id="player-active-body" style="display:flex; flex-direction:column; gap:12px; flex:1;">
+        <div style="text-align:center;">
+          <span class="badge badge-amber" id="player-phase-badge">LATIHAN</span>
+          <h2 id="player-ex-name" style="font-size:24px; font-weight:900; color:#fff; margin-top:6px;">Push-up</h2>
+        </div>
+
+        <div class="media-stage stage-lg" id="player-media-stage"></div>
+
+        <!-- Video Speed Controls (shown only for video) -->
+        <div id="player-speed-bar" style="display:none; justify-content:center; gap:6px; align-items:center;">
+          <span style="font-size:11px; color:var(--muted);">Kecepatan:</span>
+          <button type="button" class="pill" data-speed="0.75">0.75x</button>
+          <button type="button" class="pill active" data-speed="1">1x</button>
+          <button type="button" class="pill" data-speed="1.25">1.25x</button>
+        </div>
+
+        <div class="badge-row" id="player-muscle-tags" style="justify-content:center;"></div>
+
+        <div class="timer-ring-wrap">
+          <div class="timer-circle">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#1e293b" stroke-width="8" />
+              <circle id="player-ring-arc" cx="60" cy="60" r="52" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0" />
+            </svg>
+            <div class="timer-text">
+              <strong id="player-main-val">12x</strong>
+              <span id="player-sub-val">REPETISI</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="player-anatomy-mini"></div>
+
+        <p id="player-tips" style="font-size:12px; color:#cbd5e1; text-align:center; background:#0b1220; border:1px solid var(--border); padding:10px; border-radius:12px;"></p>
+
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;" id="player-rest-extra" hidden>
+          <button type="button" class="btn btn-sky btn-sm" id="player-plus15-btn">+15 detik</button>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-block" id="player-complete-btn" style="padding:13px; font-size:14px;">Selesai Set / Lanjut</button>
+
+        <div class="player-controls">
+          <button type="button" class="btn btn-secondary btn-sm" id="player-prev-btn">Sebelumnya</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="player-pause-btn">Pause</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="player-next-btn">Lewati</button>
+        </div>
+      </div>
+
+      <!-- Completion Screen -->
+      <div id="player-done-body" style="display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:14px; padding:40px 16px; flex:1;">
+        <div style="width:72px; height:72px; border-radius:50%; background:var(--emerald-soft); border:2px solid var(--emerald); display:flex; align-items:center; justify-content:center; font-size:32px; color:var(--emerald);">✓</div>
+        <h2 style="font-size:26px; font-weight:900; color:#fff;">Latihan Selesai!</h2>
+        <p id="player-done-summary" style="font-size:14px; color:var(--muted);"></p>
+        <button type="button" class="btn btn-primary" id="player-done-close-btn">Kembali ke Program</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="data.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ============================================================
+      // 1. KONFIGURASI & DATA 24 GERAKAN BODYWEIGHT
+      // ============================================================
+      const STORAGE_CUSTOM = 'workoutku_v4_custom';
+      const STORAGE_HISTORY = 'workoutku_v4_history';
+      const STORAGE_MEDIA_URLS = 'workoutku_v4_media_urls';
+      const STORAGE_API_MAP = 'workoutku_v4_api_map';
+      const API_URL = 'https://cdn.jsdelivr.net/gh/hasaneyldrm/exercises-dataset@main/data/exercises.json';
+      const API_BASE = 'https://cdn.jsdelivr.net/gh/hasaneyldrm/exercises-dataset@main/';
+      const IDB_NAME = 'workoutku_v4_idb';
+      const IDB_STORE = 'media_blobs';
+
+      const CATEGORIES = [
+        'Semua',
+        'Dada, bahu, trisep',
+        'Punggung',
+        'Kaki',
+        'Bokong, paha belakang',
+        'Perut',
+        'Kardio'
+      ];
+
+      // region key: chest, shoulders, triceps, abs, quads, back, glutes, hamstrings, calves
+      const EXERCISES = [
+        // Dada, bahu, trisep (5)
+        {
+          id: 'pushup', name: 'Push-up', search: 'push-up push up', category: 'Dada, bahu, trisep',
+          primary: ['Dada', 'Trisep'], secondary: ['Bahu Depan', 'Perut'],
+          regionsP: ['chest', 'triceps'], regionsS: ['shoulders', 'abs'],
+          mode: 'reps', value: 12,
+          tips: 'Jaga tubuh lurus dari kepala hingga tumit, turunkan dada hampir menyentuh lantai lalu dorong kuat ke atas.'
+        },
+        {
+          id: 'wide_pushup', name: 'Wide Push-up', search: 'wide push-up wide grip push up', category: 'Dada, bahu, trisep',
+          primary: ['Dada'], secondary: ['Bahu Depan', 'Trisep'],
+          regionsP: ['chest'], regionsS: ['shoulders', 'triceps'],
+          mode: 'reps', value: 10,
+          tips: 'Letakkan telapak tangan lebih lebar dari bahu untuk memaksimalkan regangan dan kontraksi otot dada luar.'
+        },
+        {
+          id: 'diamond_pushup', name: 'Diamond Push-up', search: 'diamond push-up close grip push up', category: 'Dada, bahu, trisep',
+          primary: ['Trisep'], secondary: ['Dada Dalam', 'Bahu Depan'],
+          regionsP: ['triceps'], regionsS: ['chest', 'shoulders'],
+          mode: 'reps', value: 8,
+          tips: 'Rapatkan ibu jari dan telunjuk membentuk wajik di bawah dada. Jaga siku tetap dekat ke sisi tubuh.'
+        },
+        {
+          id: 'decline_pushup', name: 'Decline Push-up (kaki di anak tangga)', search: 'decline push-up decline push up', category: 'Dada, bahu, trisep',
+          primary: ['Dada Atas', 'Bahu Depan'], secondary: ['Trisep', 'Perut'],
+          regionsP: ['chest', 'shoulders'], regionsS: ['triceps', 'abs'],
+          mode: 'reps', value: 10,
+          tips: 'Tumpu kedua kaki di anak tangga atau kursi stabil. Kencangkan perut agar pinggul tidak melengkung ke bawah.'
+        },
+        {
+          id: 'pike_pushup', name: 'Pike Push-up', search: 'pike push-up pike push up', category: 'Dada, bahu, trisep',
+          primary: ['Bahu'], secondary: ['Trisep', 'Punggung Atas'],
+          regionsP: ['shoulders'], regionsS: ['triceps', 'back'],
+          mode: 'reps', value: 8,
+          tips: 'Bentuk huruf V terbalik dengan pinggul tinggi, lalu tekuk siku mendekatkan ubun-ubun ke lantai secara terkontrol.'
+        },
+
+        // Punggung (3)
+        {
+          id: 'superman', name: 'Superman', search: 'superman', category: 'Punggung',
+          primary: ['Punggung Bawah'], secondary: ['Bokong', 'Bahu Belakang'],
+          regionsP: ['back'], regionsS: ['glutes', 'shoulders'],
+          mode: 'seconds', value: 30,
+          tips: 'Berbaring tengkurap, angkat dada, lengan, dan kedua paha bersamaan. Tahan sejenak di puncak tanpa menyentak leher.'
+        },
+        {
+          id: 'prone_ytw', name: 'Prone Y-T-W', search: 'prone y t w back extension', category: 'Punggung',
+          primary: ['Punggung Atas', 'Bahu Belakang'], secondary: ['Punggung Bawah'],
+          regionsP: ['back', 'shoulders'], regionsS: ['glutes'],
+          mode: 'reps', value: 10,
+          tips: 'Tengkurap lalu angkat lengan membentuk huruf Y, T, dan W secara bergantian sambil meremas tulang belikat.'
+        },
+        {
+          id: 'reverse_snow_angel', name: 'Reverse Snow Angel', search: 'reverse snow angel rear delt', category: 'Punggung',
+          primary: ['Punggung Atas', 'Bahu Belakang'], secondary: ['Punggung Bawah'],
+          regionsP: ['back'], regionsS: ['shoulders', 'glutes'],
+          mode: 'reps', value: 12,
+          tips: 'Angkat dada sedikit dari matras, sapukan kedua lengan lurus dari depan kepala ke samping paha secara perlahan.'
+        },
+
+        // Kaki (5)
+        {
+          id: 'squat', name: 'Squat', search: 'bodyweight squat air squat squat', category: 'Kaki',
+          primary: ['Paha Depan', 'Bokong'], secondary: ['Paha Belakang', 'Perut'],
+          regionsP: ['quads', 'glutes'], regionsS: ['hamstrings', 'abs'],
+          mode: 'reps', value: 15,
+          tips: 'Buka kaki selebar bahu, dorong pinggul ke belakang seperti duduk di kursi. Jaga dada tetap tegak dan lutut searah jari kaki.'
+        },
+        {
+          id: 'lunge', name: 'Lunge', search: 'lunge forward lunge', category: 'Kaki',
+          primary: ['Paha Depan', 'Bokong'], secondary: ['Paha Belakang', 'Betis'],
+          regionsP: ['quads', 'glutes'], regionsS: ['hamstrings', 'calves'],
+          mode: 'reps', value: 12,
+          tips: 'Melangkah ke depan dan tekuk kedua lutut hingga membentuk sudut 90 derajat. Dorong kembali menggunakan tumit depan.'
+        },
+        {
+          id: 'reverse_lunge', name: 'Reverse Lunge', search: 'reverse lunge backward lunge', category: 'Kaki',
+          primary: ['Paha Depan', 'Bokong'], secondary: ['Paha Belakang', 'Betis'],
+          regionsP: ['quads', 'glutes'], regionsS: ['hamstrings', 'calves'],
+          mode: 'reps', value: 12,
+          tips: 'Melangkah mundur sehingga tekanan pada lutut lebih ringan. Jaga tubuh bagian atas tetap tegak dan stabil.'
+        },
+        {
+          id: 'side_lunge', name: 'Side Lunge', search: 'side lunge lateral lunge', category: 'Kaki',
+          primary: ['Paha Dalam', 'Bokong'], secondary: ['Paha Depan', 'Betis'],
+          regionsP: ['quads', 'glutes'], regionsS: ['hamstrings', 'calves'],
+          mode: 'reps', value: 12,
+          tips: 'Melangkah lebar ke samping, tekuk satu lutut sementara kaki lainnya tetap lurus menapak di lantai.'
+        },
+        {
+          id: 'calf_raise', name: 'Calf Raise', search: 'calf raise standing calf raise', category: 'Kaki',
+          primary: ['Betis'], secondary: ['Pergelangan Kaki'],
+          regionsP: ['calves'], regionsS: ['hamstrings'],
+          mode: 'reps', value: 20,
+          tips: 'Angkat tumit setinggi mungkin bertumpu pada bola telapak kaki, tahan 1 detik di atas lalu turunkan perlahan.'
+        },
+
+        // Bokong, paha belakang (3)
+        {
+          id: 'glute_bridge', name: 'Glute Bridge', search: 'glute bridge hip bridge', category: 'Bokong, paha belakang',
+          primary: ['Bokong'], secondary: ['Paha Belakang', 'Punggung Bawah'],
+          regionsP: ['glutes'], regionsS: ['hamstrings', 'back'],
+          mode: 'reps', value: 15,
+          tips: 'Telentang dengan lutut ditekuk, dorong pinggul ke atas hingga lurus sambil meremas kuat otot bokong di puncak.'
+        },
+        {
+          id: 'single_leg_glute_bridge', name: 'Single-Leg Glute Bridge', search: 'single leg glute bridge one leg bridge', category: 'Bokong, paha belakang',
+          primary: ['Bokong', 'Paha Belakang'], secondary: ['Perut', 'Punggung Bawah'],
+          regionsP: ['glutes', 'hamstrings'], regionsS: ['abs', 'back'],
+          mode: 'reps', value: 10,
+          tips: 'Luruskan satu kaki ke udara dan dorong pinggul ke atas dengan satu kaki tumpuan. Jaga pinggul tetap sejajar.'
+        },
+        {
+          id: 'donkey_kick', name: 'Donkey Kick', search: 'donkey kick', category: 'Bokong, paha belakang',
+          primary: ['Bokong'], secondary: ['Paha Belakang', 'Perut'],
+          regionsP: ['glutes'], regionsS: ['hamstrings', 'abs'],
+          mode: 'reps', value: 14,
+          tips: 'Posisi merangkak, angkat satu kaki dengan lutut tetap 90 derajat ke arah langit-langit tanpa melengkungkan pinggang.'
+        },
+
+        // Perut (5)
+        {
+          id: 'plank', name: 'Plank', search: 'plank forearm plank', category: 'Perut',
+          primary: ['Perut', 'Core'], secondary: ['Bahu', 'Bokong'],
+          regionsP: ['abs'], regionsS: ['shoulders', 'glutes'],
+          mode: 'seconds', value: 40,
+          tips: 'Bertumpu pada lengan bawah dan ujung kaki. Tarik pusar ke dalam dan jaga garis tubuh lurus tanpa mengangkat bokong.'
+        },
+        {
+          id: 'side_plank', name: 'Side Plank', search: 'side plank', category: 'Perut',
+          primary: ['Perut Samping (Oblique)'], secondary: ['Bahu', 'Bokong'],
+          regionsP: ['abs'], regionsS: ['shoulders', 'glutes'],
+          mode: 'seconds', value: 30,
+          tips: 'Bertumpu pada satu lengan bawah menyamping, angkat pinggul hingga tubuh membentuk garis lurus diagonal.'
+        },
+        {
+          id: 'crunch', name: 'Crunch', search: 'crunch abdominal crunch', category: 'Perut',
+          primary: ['Perut Atas'], secondary: ['Perut Bawah'],
+          regionsP: ['abs'], regionsS: [],
+          mode: 'reps', value: 15,
+          tips: 'Angkat bahu dari lantai dengan mengencangkan otot perut, bukan menarik leher dengan tangan.'
+        },
+        {
+          id: 'leg_raise', name: 'Leg Raise', search: 'leg raise lying leg raise', category: 'Perut',
+          primary: ['Perut Bawah'], secondary: ['Paha Depan'],
+          regionsP: ['abs'], regionsS: ['quads'],
+          mode: 'reps', value: 12,
+          tips: 'Telentang dan jaga punggung bawah menempel di lantai. Angkat kedua kaki lurus ke atas lalu turunkan perlahan.'
+        },
+        {
+          id: 'dead_bug', name: 'Dead Bug', search: 'dead bug', category: 'Perut',
+          primary: ['Perut', 'Core'], secondary: ['Bahu', 'Paha Depan'],
+          regionsP: ['abs'], regionsS: ['shoulders', 'quads'],
+          mode: 'reps', value: 12,
+          tips: 'Telentang dengan lutut dan tangan di udara. Turunkan tangan kanan dan kaki kiri bersamaan sambil menjaga punggung rata.'
+        },
+
+        // Kardio (3)
+        {
+          id: 'jumping_jack', name: 'Jumping Jack', search: 'jumping jack star jump', category: 'Kardio',
+          primary: ['Kardio', 'Betis'], secondary: ['Bahu', 'Paha'],
+          regionsP: ['calves', 'shoulders'], regionsS: ['quads', 'abs'],
+          mode: 'seconds', value: 30,
+          tips: 'Lompat membuka kaki dan tepukkan tangan di atas kepala. Mendarat lembut menggunakan ujung telapak kaki.'
+        },
+        {
+          id: 'mountain_climber', name: 'Mountain Climber', search: 'mountain climber', category: 'Kardio',
+          primary: ['Perut', 'Kardio'], secondary: ['Bahu', 'Paha Depan'],
+          regionsP: ['abs', 'quads'], regionsS: ['shoulders', 'chest'],
+          mode: 'seconds', value: 30,
+          tips: 'Dari posisi push-up, tarik lutut kanan dan kiri ke arah dada secara bergantian dengan cepat dan stabil.'
+        },
+        {
+          id: 'burpee', name: 'Burpee', search: 'burpee', category: 'Kardio',
+          primary: ['Seluruh Tubuh', 'Kardio'], secondary: ['Dada', 'Paha', 'Perut'],
+          regionsP: ['chest', 'quads', 'abs'], regionsS: ['shoulders', 'glutes', 'calves'],
+          mode: 'reps', value: 10,
+          tips: 'Turun ke posisi push-up, lompatkan kaki ke depan, lalu lompat ke atas sambil mengangkat tangan setinggi mungkin.'
+        }
+      ];
+
+      EXERCISES.push(...window.MK_EXTRA);
+      const BUILTIN_PROGRAMS = [
+        {
+          id: 'prog_pemula',
+          name: 'Pemula Full-Body',
+          desc: 'Cocok untuk membangun fondasi kekuatan seluruh tubuh tanpa membuat sendi kewalahan.',
+          level: 'Pemula',
+          rounds: 2,
+          rest: 35,
+          items: [
+            { id: 'jumping_jack', mode: 'seconds', value: 25 },
+            { id: 'pushup', mode: 'reps', value: 8 },
+            { id: 'squat', mode: 'reps', value: 12 },
+            { id: 'glute_bridge', mode: 'reps', value: 12 },
+            { id: 'superman', mode: 'seconds', value: 25 },
+            { id: 'plank', mode: 'seconds', value: 30 }
+          ]
+        },
+        {
+          id: 'prog_menengah',
+          name: 'Menengah Pembentuk Otot',
+          desc: 'Fokus repetisi terkontrol untuk dada, punggung, kaki, bokong, dan otot inti.',
+          level: 'Menengah',
+          rounds: 3,
+          rest: 30,
+          items: [
+            { id: 'wide_pushup', mode: 'reps', value: 10 },
+            { id: 'pike_pushup', mode: 'reps', value: 8 },
+            { id: 'prone_ytw', mode: 'reps', value: 10 },
+            { id: 'reverse_lunge', mode: 'reps', value: 12 },
+            { id: 'single_leg_glute_bridge', mode: 'reps', value: 10 },
+            { id: 'leg_raise', mode: 'reps', value: 12 }
+          ]
+        },
+        {
+          id: 'prog_hiit',
+          name: 'HIIT 7 Menit',
+          desc: 'Latihan intensitas tinggi cepat untuk membakar kalori dan melatih daya tahan.',
+          level: 'Kardio / HIIT',
+          rounds: 2,
+          rest: 20,
+          items: [
+            { id: 'jumping_jack', mode: 'seconds', value: 30 },
+            { id: 'burpee', mode: 'reps', value: 8 },
+            { id: 'mountain_climber', mode: 'seconds', value: 30 },
+            { id: 'squat', mode: 'reps', value: 15 },
+            { id: 'diamond_pushup', mode: 'reps', value: 8 },
+            { id: 'dead_bug', mode: 'reps', value: 12 }
+          ]
+        },
+        {
+          id: 'prog_full',
+          name: 'Full Body Komplet',
+          desc: 'Sesi menyeluruh melatih setiap kelompok otot besar dari atas sampai bawah.',
+          level: 'Lengkap',
+          rounds: 1,
+          rest: 25,
+          items: EXERCISES.map(ex => ({ id: ex.id, mode: ex.mode, value: ex.value }))
+        }
+      ];
+
+      // ============================================================
+      // 2. STATE & STORAGE HELPERS
+      // ============================================================
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (_) {}
+      }
+
+      let customPrograms = loadJSON(STORAGE_CUSTOM, []);
+      let historyLog = loadJSON(STORAGE_HISTORY, []);
+      let mediaUrls = loadJSON(STORAGE_MEDIA_URLS, {}); // { exId: { url, type } }
+      let apiMap = loadJSON(STORAGE_API_MAP, {}); // { exId: { url, name } }
+      let idbMeta = {}; // { exId: { mime, name } }
+      const objectUrlCache = Object.create(null);
+
+      let activeCategory = 'Semua';
+      let searchQuery = '';
+      let editingCustomId = null;
+      let builderItems = [
+        { id: 'pushup', mode: 'reps', value: 10 },
+        { id: 'squat', mode: 'reps', value: 15 },
+        { id: 'plank', mode: 'seconds', value: 30 }
+      ];
+
+      // Audio Beep Helper
+      let audioCtx = null;
+      function playBeep(freq = 660, duration = 0.12) {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.value = 0.08;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (_) {}
+      }
+
+      // Toast Helper
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function getEx(id) {
+        return EXERCISES.find(e => e.id === id) || EXERCISES[0];
+      }
+
+      function estimateMinutes(prog) {
+        const perItem = 40;
+        const totalSec = prog.rounds * (prog.items.length * perItem + prog.items.length * (prog.rest || 25));
+        return Math.max(2, Math.round(totalSec / 60));
+      }
+
+      function isSafeUrl(raw) {
+        if (typeof raw !== 'string') return false;
+        const s = raw.trim();
+        return /^https?:\/\//i.test(s);
+      }
+
+      // ============================================================
+      // 3. INDEXEDDB MEDIA STORAGE
+      // ============================================================
+      function openIDB() {
+        return new Promise((resolve, reject) => {
+          try {
+            const req = indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      async function idbPutBlob(id, blob, name, mime) {
+        const db = await openIDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put({ id, blob, name, mime });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function idbGetBlob(id) {
+        try {
+          const db = await openIDB();
+          return await new Promise((resolve) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(id);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function idbDeleteBlob(id) {
+        if (objectUrlCache[id]) {
+          URL.revokeObjectURL(objectUrlCache[id]);
+          delete objectUrlCache[id];
+        }
+        delete idbMeta[id];
+        try {
+          const db = await openIDB();
+          await new Promise((resolve) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).delete(id);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          });
+        } catch (_) {}
+      }
+
+      async function idbLoadAllMeta() {
+        try {
+          const db = await openIDB();
+          await new Promise((resolve) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).getAll();
+            req.onsuccess = () => {
+              (req.result || []).forEach(rec => {
+                if (rec && rec.id) {
+                  idbMeta[rec.id] = { name: rec.name || 'File lokal', mime: rec.mime || '' };
+                }
+              });
+              resolve();
+            };
+            req.onerror = () => resolve();
+          });
+        } catch (_) {}
+      }
+
+      async function resolveMedia(exId) {
+        // 1. IndexedDB local blob
+        if (idbMeta[exId]) {
+          if (!objectUrlCache[exId]) {
+            const rec = await idbGetBlob(exId);
+            if (rec && rec.blob) {
+              objectUrlCache[exId] = URL.createObjectURL(rec.blob);
+            }
+          }
+          if (objectUrlCache[exId]) {
+            const isVideo = /^video\//i.test(idbMeta[exId].mime) || /\.(mp4|webm|ogg)$/i.test(idbMeta[exId].name);
+            return { src: objectUrlCache[exId], isVideo, source: 'Lokal' };
+          }
+        }
+        // 2. Custom HTTP/HTTPS URL
+        const custom = mediaUrls[exId];
+        if (custom && isSafeUrl(custom.url)) {
+          const isVideo = /\.(mp4|webm|ogg)(\?.*)?$/i.test(custom.url);
+          return { src: custom.url.trim(), isVideo, source: 'URL' };
+        }
+        // 3. API matched GIF/image
+        const apiItem = null;
+        if (apiItem && isSafeUrl(apiItem.url)) {
+          const isVideo = /\.(mp4|webm|ogg)(\?.*)?$/i.test(apiItem.url);
+          return { src: apiItem.url.trim(), isVideo, source: 'API' };
+        }
+        // 4. Animasi bawaan dataset
+        const slug = window.MK_MEDIA[exId];
+        if (slug) return { src: `videos/${slug}.mp4`, isVideo: true, source: 'MoveKit' };
+        // 5. Poster fallback
+        return { src: '', isVideo: false, source: 'Poster' };
+      }
+
+      function renderPosterHTML(ex) {
+        const initials = ex.name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+        return `
+          <div class="poster-fallback">
+            <div class="poster-icon">${initials}</div>
+            <div class="poster-title">${ex.name}</div>
+            <div class="poster-sub">Target: ${ex.primary.join(', ')}</div>
+          </div>
+        `;
+      }
+
+      async function fillMediaStage(containerEl, ex, autoplay = true) {
+        containerEl.innerHTML = renderPosterHTML(ex);
+        const media = await resolveMedia(ex.id);
+        if (!media.src) return { isVideo: false, mediaEl: null };
+
+        if (media.isVideo) {
+          const video = document.createElement('video');
+          video.src = media.src;
+          video.muted = true;
+          video.playsInline = true;
+          video.loop = true;
+          if (autoplay) video.autoplay = true;
+          video.onerror = () => { containerEl.innerHTML = renderPosterHTML(ex); };
+          containerEl.innerHTML = '';
+          containerEl.appendChild(video);
+          return { isVideo: true, mediaEl: video };
+        } else {
+          const img = document.createElement('img');
+          img.src = media.src;
+          img.alt = ex.name;
+          img.loading = 'lazy';
+          img.onerror = () => { containerEl.innerHTML = renderPosterHTML(ex); };
+          containerEl.innerHTML = '';
+          containerEl.appendChild(img);
+          return { isVideo: false, mediaEl: img };
+        }
+      }
+
+      // ============================================================
+      // 4. SVG ANATOMY DIAGRAM (FRONT & BACK)
+      // ============================================================
+      function colorForRegion(region, ex) {
+        if (ex.regionsP.includes(region)) return '#f43f5e';
+        if (ex.regionsS.includes(region)) return '#f59e0b';
+        return '#263248';
+      }
+
+      function renderAnatomySVG(ex, small = false) {
+        const c = (r) => colorForRegion(r, ex);
+        const cls = small ? 'anatomy-svg sm' : 'anatomy-svg';
+        return `
+          <div class="anatomy-wrap">
+            <div class="anatomy-fig">
+              <svg class="${cls}" viewBox="0 0 80 150" aria-label="Anatomi Depan">
+                <circle cx="40" cy="14" r="9" fill="#334155"/>
+                <rect x="24" y="27" width="32" height="19" rx="5" fill="${c('chest')}"/>
+                <ellipse cx="19" cy="33" rx="6" ry="8" fill="${c('shoulders')}"/>
+                <ellipse cx="61" cy="33" rx="6" ry="8" fill="${c('shoulders')}"/>
+                <rect x="12" y="42" width="9" height="32" rx="4.5" fill="${c('triceps')}"/>
+                <rect x="59" y="42" width="9" height="32" rx="4.5" fill="${c('triceps')}"/>
+                <rect x="26" y="48" width="28" height="27" rx="5" fill="${c('abs')}"/>
+                <rect x="24" y="78" width="14" height="36" rx="6" fill="${c('quads')}"/>
+                <rect x="42" y="78" width="14" height="36" rx="6" fill="${c('quads')}"/>
+                <rect x="25" y="117" width="11" height="28" rx="5" fill="${c('calves')}"/>
+                <rect x="44" y="117" width="11" height="28" rx="5" fill="${c('calves')}"/>
+              </svg>
+              <span>Depan</span>
+            </div>
+            <div class="anatomy-fig">
+              <svg class="${cls}" viewBox="0 0 80 150" aria-label="Anatomi Belakang">
+                <circle cx="40" cy="14" r="9" fill="#334155"/>
+                <rect x="24" y="27" width="32" height="30" rx="6" fill="${c('back')}"/>
+                <ellipse cx="19" cy="33" rx="6" ry="8" fill="${c('shoulders')}"/>
+                <ellipse cx="61" cy="33" rx="6" ry="8" fill="${c('shoulders')}"/>
+                <rect x="12" y="42" width="9" height="32" rx="4.5" fill="${c('triceps')}"/>
+                <rect x="59" y="42" width="9" height="32" rx="4.5" fill="${c('triceps')}"/>
+                <rect x="24" y="59" width="32" height="17" rx="7" fill="${c('glutes')}"/>
+                <rect x="24" y="79" width="14" height="35" rx="6" fill="${c('hamstrings')}"/>
+                <rect x="42" y="79" width="14" height="35" rx="6" fill="${c('hamstrings')}"/>
+                <rect x="25" y="117" width="11" height="28" rx="5" fill="${c('calves')}"/>
+                <rect x="44" y="117" width="11" height="28" rx="5" fill="${c('calves')}"/>
+              </svg>
+              <span>Belakang</span>
+            </div>
+          </div>
+        `;
+      }
+
+      // ============================================================
+      // 5. NAVIGATION
+      // ============================================================
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab-panel').forEach(p => {
+          p.classList.toggle('active', p.id === 'tab-' + tabId);
+        });
+        document.querySelectorAll('.nav-btn[data-tab]').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tabId);
+        });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btn-go-builder').addEventListener('click', () => switchTab('builder'));
+
+      // ============================================================
+      // 6. TAB 1: PROGRAMS
+      // ============================================================
+      function renderPrograms() {
+        const grid = document.getElementById('programs-grid');
+        const all = [
+          ...BUILTIN_PROGRAMS.map(p => ({ ...p, isCustom: false })),
+          ...customPrograms.map(p => ({ ...p, level: 'Custom', desc: `${p.rounds} set • Istirahat ${p.rest} detik`, isCustom: true }))
+        ];
+
+        grid.innerHTML = all.map(p => {
+          const mins = estimateMinutes(p);
+          return `
+            <div class="card">
+              <div class="badge-row" style="justify-content:space-between;">
+                <span class="badge ${p.isCustom ? 'badge-sky' : 'badge-emerald'}">${p.level}</span>
+                <span style="font-size:12px; color:var(--muted); font-weight:600;">±${mins} mnt • ${p.items.length} gerakan</span>
+              </div>
+              <div>
+                <h3 style="font-size:17px; font-weight:800; color:#fff;">${p.name}</h3>
+                <p style="font-size:12px; color:var(--muted); margin-top:4px;">${p.desc || ''}</p>
+              </div>
+              <div style="margin-top:auto; display:flex; gap:8px;">
+                <button type="button" class="btn btn-primary" style="flex:1;" data-start-prog="${p.id}">Mulai Latihan</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-start-prog]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.startProg;
+            const prog = BUILTIN_PROGRAMS.find(p => p.id === id) || customPrograms.find(p => p.id === id);
+            if (prog) startWorkout(prog);
+          });
+        });
+      }
+
+      // ============================================================
+      // 7. TAB 2: LIBRARY (24 EXERCISES)
+      // ============================================================
+      function renderFilters() {
+        const bar = document.getElementById('lib-filters');
+        bar.innerHTML = CATEGORIES.map(cat => `
+          <button type="button" class="pill ${cat === activeCategory ? 'active' : ''}" data-cat="${cat}">${cat}</button>
+        `).join('');
+
+        bar.querySelectorAll('[data-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeCategory = btn.dataset.cat;
+            renderFilters();
+            renderLibrary();
+          });
+        });
+      }
+
+      function renderLibrary() {
+        const grid = document.getElementById('library-grid');
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = EXERCISES.filter(ex => {
+          const matchCat = activeCategory === 'Semua' || ex.category === activeCategory;
+          const hay = (ex.name + ' ' + ex.search + ' ' + ex.primary.join(' ') + ' ' + ex.secondary.join(' ')).toLowerCase();
+          return matchCat && (!q || hay.includes(q));
+        });
+
+        if (!filtered.length) {
+          grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Tidak ada gerakan yang cocok dengan pencarian.</div>';
+          return;
+        }
+
+        grid.innerHTML = filtered.map(ex => `
+          <div class="card card-clickable" data-open-ex="${ex.id}">
+            <div class="badge-row" style="justify-content:space-between;">
+              <span class="badge badge-slate">${ex.category}</span>
+              <span style="font-size:11px; color:var(--emerald); font-weight:700;">${ex.value}${ex.mode === 'reps' ? 'x' : 's'}</span>
+            </div>
+            <h3 style="font-size:15px; font-weight:800; color:#fff;">${ex.name}</h3>
+            <div class="badge-row">
+              ${ex.primary.map(m => `<span class="badge badge-rose">${m}</span>`).join('')}
+              ${ex.secondary.map(m => `<span class="badge badge-amber">${m}</span>`).join('')}
+            </div>
+            ${window.MK_MEDIA[ex.id] ? `<img src="images/${window.MK_MEDIA[ex.id]}.webp" alt="" loading="lazy" style="width:100%;border-radius:10px;background:#fff">` : ''}
+            ${renderAnatomySVG(ex, true)}
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('[data-open-ex]').forEach(card => {
+          card.addEventListener('click', () => openDetailModal(card.dataset.openEx));
+        });
+      }
+
+      document.getElementById('lib-search').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderLibrary();
+      });
+
+      // Detail Modal
+      const detailModal = document.getElementById('detail-modal');
+      async function openDetailModal(exId) {
+        const ex = getEx(exId);
+        document.getElementById('detail-category').textContent = ex.category;
+        document.getElementById('detail-name').textContent = ex.name;
+        document.getElementById('detail-muscles').innerHTML =
+          ex.primary.map(m => `<span class="badge badge-rose">Utama: ${m}</span>`).join('') +
+          ex.secondary.map(m => `<span class="badge badge-amber">Pendukung: ${m}</span>`).join('');
+        document.getElementById('detail-anatomy').innerHTML = renderAnatomySVG(ex, false);
+        document.getElementById('detail-tips').textContent = ex.tips;
+        document.getElementById('detail-default').textContent = ex.value + (ex.mode === 'reps' ? ' repetisi' : ' detik');
+        detailModal.classList.add('open');
+        await fillMediaStage(document.getElementById('detail-media'), ex, true);
+      }
+
+      function closeDetailModal() {
+        detailModal.classList.remove('open');
+        document.getElementById('detail-media').innerHTML = '';
+      }
+
+      document.getElementById('detail-close').addEventListener('click', closeDetailModal);
+      detailModal.addEventListener('click', (e) => {
+        if (e.target === detailModal) closeDetailModal();
+      });
+
+      // ============================================================
+      // 8. TAB 3: CUSTOM WORKOUT BUILDER
+      // ============================================================
+      function populateBuilderSelect() {
+        const sel = document.getElementById('custom-add-select');
+        sel.innerHTML = EXERCISES.map(ex => `<option value="${ex.id}">${ex.name} (${ex.category})</option>`).join('');
+      }
+
+      function renderBuilderItems() {
+        const list = document.getElementById('custom-items-list');
+        if (!builderItems.length) {
+          list.innerHTML = '<div class="empty-state">Belum ada gerakan dipilih. Tambahkan dari pilihan di atas.</div>';
+          return;
+        }
+        list.innerHTML = builderItems.map((item, idx) => {
+          const ex = getEx(item.id);
+          return `
+            <div class="builder-item">
+              <div class="builder-item-info">
+                <strong>${idx + 1}. ${ex.name}</strong>
+                <small>${ex.category}</small>
+              </div>
+              <div class="builder-controls">
+                <input type="number" min="1" max="300" value="${item.value}" data-b-val="${idx}" />
+                <select data-b-mode="${idx}">
+                  <option value="reps" ${item.mode === 'reps' ? 'selected' : ''}>reps</option>
+                  <option value="seconds" ${item.mode === 'seconds' ? 'selected' : ''}>detik</option>
+                </select>
+                <button type="button" class="icon-btn" data-b-up="${idx}" title="Naik">↑</button>
+                <button type="button" class="icon-btn" data-b-down="${idx}" title="Turun">↓</button>
+                <button type="button" class="icon-btn del" data-b-del="${idx}" title="Hapus">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        list.querySelectorAll('[data-b-val]').forEach(inp => {
+          inp.addEventListener('change', () => {
+            const idx = Number(inp.dataset.bVal);
+            builderItems[idx].value = Math.max(1, Number(inp.value) || 1);
+          });
+        });
+        list.querySelectorAll('[data-b-mode]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            builderItems[Number(sel.dataset.bMode)].mode = sel.value;
+          });
+        });
+        list.querySelectorAll('[data-b-up]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const i = Number(btn.dataset.bUp);
+            if (i > 0) {
+              [builderItems[i - 1], builderItems[i]] = [builderItems[i], builderItems[i - 1]];
+              renderBuilderItems();
+            }
+          });
+        });
+        list.querySelectorAll('[data-b-down]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const i = Number(btn.dataset.bDown);
+            if (i < builderItems.length - 1) {
+              [builderItems[i], builderItems[i + 1]] = [builderItems[i + 1], builderItems[i]];
+              renderBuilderItems();
+            }
+          });
+        });
+        list.querySelectorAll('[data-b-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            builderItems.splice(Number(btn.dataset.bDel), 1);
+            renderBuilderItems();
+          });
+        });
+      }
+
+      function renderSavedCustom() {
+        const wrap = document.getElementById('saved-custom-list');
+        if (!customPrograms.length) {
+          wrap.innerHTML = '<div class="empty-state">Belum ada program custom tersimpan.</div>';
+          return;
+        }
+        wrap.innerHTML = customPrograms.map(p => `
+          <div style="background:#0b1220; border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+            <div>
+              <strong style="color:#fff; font-size:14px;">${p.name}</strong>
+              <p style="font-size:11px; color:var(--muted);">${p.items.length} gerakan • ${p.rounds} set • Istirahat ${p.rest}s</p>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" data-c-play="${p.id}">Mulai</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-c-edit="${p.id}">Edit</button>
+              <button type="button" class="btn btn-danger btn-sm" data-c-del="${p.id}">Hapus</button>
+            </div>
+          </div>
+        `).join('');
+
+        wrap.querySelectorAll('[data-c-play]').forEach(b => {
+          b.addEventListener('click', () => {
+            const p = customPrograms.find(x => x.id === b.dataset.cPlay);
+            if (p) startWorkout(p);
+          });
+        });
+        wrap.querySelectorAll('[data-c-edit]').forEach(b => {
+          b.addEventListener('click', () => {
+            const p = customPrograms.find(x => x.id === b.dataset.cEdit);
+            if (!p) return;
+            editingCustomId = p.id;
+            document.getElementById('custom-name').value = p.name;
+            document.getElementById('custom-rounds').value = p.rounds;
+            document.getElementById('custom-rest').value = p.rest;
+            builderItems = p.items.map(i => ({ ...i }));
+            renderBuilderItems();
+            showToast('Mode edit: ' + p.name);
+          });
+        });
+        wrap.querySelectorAll('[data-c-del]').forEach(b => {
+          b.addEventListener('click', () => {
+            customPrograms = customPrograms.filter(x => x.id !== b.dataset.cDel);
+            saveJSON(STORAGE_CUSTOM, customPrograms);
+            renderSavedCustom();
+            renderPrograms();
+            showToast('Program custom dihapus');
+          });
+        });
+      }
+
+      document.getElementById('custom-add-btn').addEventListener('click', () => {
+        const ex = getEx(document.getElementById('custom-add-select').value);
+        builderItems.push({ id: ex.id, mode: ex.mode, value: ex.value });
+        renderBuilderItems();
+      });
+
+      document.getElementById('custom-save-btn').addEventListener('click', () => {
+        const name = document.getElementById('custom-name').value.trim();
+        if (!name) { showToast('Isi nama program terlebih dahulu'); return; }
+        if (!builderItems.length) { showToast('Tambahkan minimal 1 gerakan'); return; }
+        const rounds = Math.max(1, Number(document.getElementById('custom-rounds').value) || 1);
+        const rest = Math.max(5, Number(document.getElementById('custom-rest').value) || 30);
+
+        if (editingCustomId) {
+          const idx = customPrograms.findIndex(p => p.id === editingCustomId);
+          if (idx >= 0) {
+            customPrograms[idx] = { id: editingCustomId, name, rounds, rest, items: builderItems.map(i => ({ ...i })) };
+          }
+          editingCustomId = null;
+          showToast('Program diperbarui!');
+        } else {
+          customPrograms.push({
+            id: 'cust_' + Date.now(),
+            name,
+            rounds,
+            rest,
+            items: builderItems.map(i => ({ ...i }))
+          });
+          showToast('Program custom disimpan!');
+        }
+        saveJSON(STORAGE_CUSTOM, customPrograms);
+        document.getElementById('custom-name').value = '';
+        renderSavedCustom();
+        renderPrograms();
+      });
+
+      document.getElementById('custom-reset-btn').addEventListener('click', () => {
+        editingCustomId = null;
+        document.getElementById('custom-name').value = '';
+        document.getElementById('custom-rounds').value = 2;
+        document.getElementById('custom-rest').value = 30;
+        builderItems = [];
+        renderBuilderItems();
+      });
+
+      // ============================================================
+      // 9. TAB 4: MEDIA ASET & API SYNC
+      // ============================================================
+      function updateApiStatus(text, badge, cls) {
+        document.getElementById('api-status-text').textContent = text;
+        const b = document.getElementById('api-status-badge');
+        b.textContent = badge;
+        b.className = 'badge ' + cls;
+      }
+
+      function renderMediaList() {
+        const list = document.getElementById('media-list');
+        const mappedCount = EXERCISES.filter(e => apiMap[e.id] && isSafeUrl(apiMap[e.id].url)).length;
+        if (mappedCount > 0) {
+          updateApiStatus(`API tersinkron: ${mappedCount} / ${EXERCISES.length} gerakan terpetakan.`, 'Tersinkron', 'badge-emerald');
+        }
+
+        list.innerHTML = EXERCISES.map(ex => {
+          let badge = '<span class="badge badge-slate">Poster</span>';
+          let desc = 'Belum ada media (pakai poster bersih)';
+          if (idbMeta[ex.id]) {
+            badge = '<span class="badge badge-emerald">Lokal</span>';
+            desc = 'File lokal: ' + idbMeta[ex.id].name;
+          } else if (mediaUrls[ex.id] && isSafeUrl(mediaUrls[ex.id].url)) {
+            badge = '<span class="badge badge-amber">URL</span>';
+            desc = mediaUrls[ex.id].url;
+          } else if (apiMap[ex.id] && isSafeUrl(apiMap[ex.id].url)) {
+            badge = '<span class="badge badge-sky">API</span>';
+            desc = 'API: ' + apiMap[ex.id].name;
+          }
+
+          return `
+            <div class="media-row">
+              <div class="media-row-top">
+                <div style="min-width:0;">
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <strong style="font-size:14px; color:#fff;">${ex.name}</strong>
+                    ${badge}
+                  </div>
+                  <p style="font-size:11px; color:var(--muted); margin-top:2px; word-break:break-all;">${desc}</p>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                    Upload Video/GIF
+                    <input type="file" accept="video/mp4,video/webm,image/gif" data-upload="${ex.id}" style="display:none;" />
+                  </label>
+                  ${(idbMeta[ex.id] || mediaUrls[ex.id]) ? `<button type="button" class="btn btn-danger btn-sm" data-del-media="${ex.id}">Hapus</button>` : ''}
+                </div>
+              </div>
+              <div class="media-url-bar">
+                <input type="url" class="input" placeholder="https://.../gerakan.gif atau .mp4" value="${mediaUrls[ex.id] ? mediaUrls[ex.id].url : ''}" data-url-inp="${ex.id}" />
+                <button type="button" class="btn btn-secondary btn-sm" data-save-url="${ex.id}">Simpan URL</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        list.querySelectorAll('[data-upload]').forEach(inp => {
+          inp.addEventListener('change', async () => {
+            const file = inp.files && inp.files[0];
+            if (!file) return;
+            const id = inp.dataset.upload;
+            try {
+              if (objectUrlCache[id]) {
+                URL.revokeObjectURL(objectUrlCache[id]);
+                delete objectUrlCache[id];
+              }
+              await idbPutBlob(id, file, file.name, file.type || '');
+              idbMeta[id] = { name: file.name, mime: file.type || '' };
+              renderMediaList();
+              showToast('Media lokal disimpan!');
+            } catch (_) {
+              showToast('Gagal menyimpan file lokal');
+            }
+          });
+        });
+
+        list.querySelectorAll('[data-save-url]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.saveUrl;
+            const inp = list.querySelector(`[data-url-inp="${id}"]`);
+            const url = (inp.value || '').trim();
+            if (!url) {
+              delete mediaUrls[id];
+              saveJSON(STORAGE_MEDIA_URLS, mediaUrls);
+              renderMediaList();
+              showToast('URL kustom dikosongkan');
+              return;
+            }
+            if (!isSafeUrl(url)) {
+              showToast('Gunakan URL yang diawali http:// atau https://');
+              return;
+            }
+            mediaUrls[id] = { url };
+            saveJSON(STORAGE_MEDIA_URLS, mediaUrls);
+            renderMediaList();
+            showToast('URL media disimpan!');
+          });
+        });
+
+        list.querySelectorAll('[data-del-media]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.delMedia;
+            await idbDeleteBlob(id);
+            delete mediaUrls[id];
+            saveJSON(STORAGE_MEDIA_URLS, mediaUrls);
+            renderMediaList();
+            showToast('Media lokal/URL dihapus');
+          });
+        });
+      }
+
+      document.getElementById('btn-sync-api').addEventListener('click', async () => {
+        try {
+          const c = await caches.open('wk-media');
+          const urls = Object.values(window.MK_MEDIA).flatMap(s => [`videos/${s}.mp4`, `images/${s}.webp`]);
+          for (let i = 0; i < urls.length; i++) {
+            if (!(await c.match(urls[i]))) await c.add(urls[i]);
+            if (i % 10 === 0) showToast(`Mengunduh ${i + 1}/${urls.length}`);
+          }
+          showToast('Semua animasi siap dipakai offline');
+        } catch (_) { showToast('Unduhan terhenti. Periksa koneksi, lalu coba lagi.'); }
+      });
+
+      document.getElementById('btn-clear-api').addEventListener('click', () => {
+        apiMap = {};
+        saveJSON(STORAGE_API_MAP, apiMap);
+        updateApiStatus('Cache API dihapus.', 'Siap', 'badge-slate');
+        renderMediaList();
+        showToast('Cache API dihapus');
+      });
+
+      // ============================================================
+      // 10. TAB 5: PROGRESS & HISTORY
+      // ============================================================
+      function calcStreak(logs) {
+        if (!logs.length) return 0;
+        const days = new Set(logs.map(l => new Date(l.date).toDateString()));
+        let streak = 0;
+        const d = new Date();
+        while (days.has(d.toDateString())) {
+          streak++;
+          d.setDate(d.getDate() - 1);
+        }
+        return streak;
+      }
+
+      function renderProgress() {
+        document.getElementById('stat-sessions').textContent = historyLog.length;
+        const mins = historyLog.reduce((s, l) => s + (l.minutes || 0), 0);
+        document.getElementById('stat-minutes').textContent = mins;
+        document.getElementById('stat-streak').textContent = calcStreak(historyLog);
+
+        const list = document.getElementById('history-list');
+        if (!historyLog.length) {
+          list.innerHTML = '<div class="empty-state">Belum ada sesi latihan selesai. Mulai program di tab <b>Program</b>!</div>';
+          return;
+        }
+        list.innerHTML = historyLog.slice().reverse().map(l => `
+          <div class="history-item">
+            <div>
+              <strong style="font-size:14px; color:#fff;">${l.name}</strong>
+              <p style="font-size:11px; color:var(--muted);">${new Date(l.date).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+            </div>
+            <span class="badge badge-emerald">${l.minutes} mnt</span>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('btn-clear-history').addEventListener('click', () => {
+        historyLog = [];
+        saveJSON(STORAGE_HISTORY, historyLog);
+        renderProgress();
+        showToast('Riwayat latihan dihapus');
+      });
+
+      // ============================================================
+      // 11. ACTIVE WORKOUT PLAYER
+      // ============================================================
+      const playerOverlay = document.getElementById('player-overlay');
+      let playerState = null;
+      let playerTimer = null;
+      let activeVideoEl = null;
+      let currentSpeed = 1;
+
+      function buildQueue(prog) {
+        const q = [];
+        for (let r = 1; r <= prog.rounds; r++) {
+          prog.items.forEach((it, i) => {
+            q.push({ type: 'work', exId: it.id, mode: it.mode, value: it.value, round: r, totalRounds: prog.rounds });
+            const isLast = (r === prog.rounds && i === prog.items.length - 1);
+            if (!isLast && prog.rest > 0) {
+              q.push({ type: 'rest', seconds: prog.rest, nextExId: prog.items[i + 1] ? prog.items[i + 1].id : prog.items[0].id });
+            }
+          });
+        }
+        return q;
+      }
+
+      function startWorkout(prog) {
+        if (!prog || !prog.items || !prog.items.length) return;
+        const queue = buildQueue(prog);
+        playerState = {
+          prog,
+          queue,
+          index: 0,
+          paused: false,
+          remaining: 0,
+          total: 0,
+          startedAt: Date.now()
+        };
+        document.getElementById('player-active-body').style.display = 'flex';
+        document.getElementById('player-done-body').style.display = 'none';
+        document.getElementById('player-prog-name').textContent = prog.name;
+        playerOverlay.classList.add('open');
+        playBeep(520, 0.14);
+        loadPlayerStep();
+      }
+
+      function clearPlayerTimer() {
+        if (playerTimer) {
+          clearInterval(playerTimer);
+          playerTimer = null;
+        }
+      }
+
+      function updateRing(remaining, total) {
+        const arc = document.getElementById('player-ring-arc');
+        const circ = 326.7;
+        const ratio = total > 0 ? Math.max(0, Math.min(1, remaining / total)) : 1;
+        arc.style.strokeDashoffset = String(circ * (1 - ratio));
+      }
+
+      async function loadPlayerStep() {
+        clearPlayerTimer();
+        if (!playerState) return;
+        if (playerState.index >= playerState.queue.length) {
+          finishWorkout();
+          return;
+        }
+        const step = playerState.queue[playerState.index];
+        const pct = Math.round(((playerState.index) / playerState.queue.length) * 100);
+        document.getElementById('player-progress-bar').style.width = pct + '%';
+        document.getElementById('player-step-label').textContent = `Langkah ${playerState.index + 1} / ${playerState.queue.length}`;
+        document.getElementById('player-pause-btn').textContent = playerState.paused ? 'Lanjut' : 'Pause';
+
+        const stage = document.getElementById('player-media-stage');
+        const speedBar = document.getElementById('player-speed-bar');
+        const restExtra = document.getElementById('player-rest-extra');
+        const completeBtn = document.getElementById('player-complete-btn');
+        const ringArc = document.getElementById('player-ring-arc');
+
+        if (step.type === 'rest') {
+          const nextEx = getEx(step.nextExId);
+          document.getElementById('player-phase-badge').textContent = 'ISTIRAHAT';
+          document.getElementById('player-phase-badge').className = 'badge badge-sky';
+          document.getElementById('player-ex-name').textContent = 'Berikutnya: ' + nextEx.name;
+          document.getElementById('player-muscle-tags').innerHTML = '';
+          document.getElementById('player-anatomy-mini').innerHTML = '';
+          document.getElementById('player-tips').textContent = 'Atur napas, minum sedikit air, dan bersiap untuk gerakan berikutnya.';
+          speedBar.style.display = 'none';
+          restExtra.hidden = false;
+          completeBtn.textContent = 'Lewati Istirahat';
+          ringArc.setAttribute('stroke', '#38bdf8');
+          activeVideoEl = null;
+
+          await fillMediaStage(stage, nextEx, false);
+          playerState.total = step.seconds;
+          playerState.remaining = step.seconds;
+          document.getElementById('player-main-val').textContent = step.seconds + 's';
+          document.getElementById('player-sub-val').textContent = 'DETIK';
+          updateRing(playerState.remaining, playerState.total);
+          startCountdown();
+        } else {
+          const ex = getEx(step.exId);
+          document.getElementById('player-phase-badge').textContent = `SET ${step.round} / ${step.totalRounds}`;
+          document.getElementById('player-phase-badge').className = 'badge badge-emerald';
+          document.getElementById('player-ex-name').textContent = ex.name;
+          document.getElementById('player-muscle-tags').innerHTML =
+            ex.primary.map(m => `<span class="badge badge-rose">${m}</span>`).join('') +
+            ex.secondary.map(m => `<span class="badge badge-amber">${m}</span>`).join('');
+          document.getElementById('player-anatomy-mini').innerHTML = renderAnatomySVG(ex, true);
+          document.getElementById('player-tips').textContent = ex.tips;
+          restExtra.hidden = true;
+          ringArc.setAttribute('stroke', '#10b981');
+
+          const mediaInfo = await fillMediaStage(stage, ex, !playerState.paused);
+          activeVideoEl = mediaInfo.isVideo ? mediaInfo.mediaEl : null;
+          if (activeVideoEl) {
+            activeVideoEl.playbackRate = currentSpeed;
+            speedBar.style.display = 'flex';
+          } else {
+            speedBar.style.display = 'none';
+          }
+
+          if (step.mode === 'seconds') {
+            completeBtn.textContent = 'Selesai Lebih Cepat';
+            playerState.total = step.value;
+            playerState.remaining = step.value;
+            document.getElementById('player-main-val').textContent = step.value + 's';
+            document.getElementById('player-sub-val').textContent = 'DETIK';
+            updateRing(playerState.remaining, playerState.total);
+            startCountdown();
+          } else {
+            completeBtn.textContent = 'Selesai Set / Lanjut';
+            playerState.total = 1;
+            playerState.remaining = 1;
+            document.getElementById('player-main-val').textContent = step.value + 'x';
+            document.getElementById('player-sub-val').textContent = 'REPETISI';
+            updateRing(1, 1);
+          }
+        }
+      }
+
+      function startCountdown() {
+        clearPlayerTimer();
+        playerTimer = setInterval(() => {
+          if (!playerState || playerState.paused) return;
+          playerState.remaining -= 1;
+          if (playerState.remaining <= 3 && playerState.remaining > 0) {
+            playBeep(720, 0.08);
+          }
+          if (playerState.remaining <= 0) {
+            playBeep(920, 0.16);
+            playerState.index += 1;
+            loadPlayerStep();
+          } else {
+            document.getElementById('player-main-val').textContent = playerState.remaining + 's';
+            updateRing(playerState.remaining, playerState.total);
+          }
+        }, 1000);
+      }
+
+      function finishWorkout() {
+        clearPlayerTimer();
+        playBeep(880, 0.14);
+        setTimeout(() => playBeep(1100, 0.2), 160);
+        const mins = Math.max(1, Math.round((Date.now() - playerState.startedAt) / 60000));
+        historyLog.push({
+          name: playerState.prog.name,
+          minutes: mins,
+          date: new Date().toISOString()
+        });
+        saveJSON(STORAGE_HISTORY, historyLog);
+        renderProgress();
+        document.getElementById('player-progress-bar').style.width = '100%';
+        document.getElementById('player-active-body').style.display = 'none';
+        document.getElementById('player-done-body').style.display = 'flex';
+        document.getElementById('player-done-summary').textContent = `Kamu menyelesaikan "${playerState.prog.name}" dalam ±${mins} menit. Progres tersimpan!`;
+      }
+
+      function closePlayer() {
+        clearPlayerTimer();
+        if (activeVideoEl) {
+          activeVideoEl.pause();
+          activeVideoEl = null;
+        }
+        playerOverlay.classList.remove('open');
+        playerState = null;
+      }
+
+      document.getElementById('player-exit-btn').addEventListener('click', closePlayer);
+      document.getElementById('player-done-close-btn').addEventListener('click', () => {
+        closePlayer();
+        switchTab('programs');
+      });
+
+      document.getElementById('player-complete-btn').addEventListener('click', () => {
+        if (!playerState) return;
+        playBeep(660, 0.08);
+        playerState.index += 1;
+        loadPlayerStep();
+      });
+
+      document.getElementById('player-next-btn').addEventListener('click', () => {
+        if (!playerState) return;
+        playerState.index += 1;
+        loadPlayerStep();
+      });
+
+      document.getElementById('player-prev-btn').addEventListener('click', () => {
+        if (!playerState) return;
+        playerState.index = Math.max(0, playerState.index - 1);
+        loadPlayerStep();
+      });
+
+      document.getElementById('player-pause-btn').addEventListener('click', () => {
+        if (!playerState) return;
+        playerState.paused = !playerState.paused;
+        document.getElementById('player-pause-btn').textContent = playerState.paused ? 'Lanjut' : 'Pause';
+        if (activeVideoEl) {
+          if (playerState.paused) activeVideoEl.pause();
+          else activeVideoEl.play().catch(() => {});
+        }
+      });
+
+      document.getElementById('player-plus15-btn').addEventListener('click', () => {
+        if (!playerState) return;
+        playerState.remaining += 15;
+        playerState.total = Math.max(playerState.total, playerState.remaining);
+        document.getElementById('player-main-val').textContent = playerState.remaining + 's';
+        updateRing(playerState.remaining, playerState.total);
+      });
+
+      document.querySelectorAll('#player-speed-bar [data-speed]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentSpeed = Number(btn.dataset.speed) || 1;
+          document.querySelectorAll('#player-speed-bar [data-speed]').forEach(b => b.classList.toggle('active', b === btn));
+          if (activeVideoEl) activeVideoEl.playbackRate = currentSpeed;
+        });
+      });
+
+      // ============================================================
+      // 12. SAFE PWA MANIFEST & SERVICE WORKER
+      // ============================================================
+      function setupPWA() {
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+
+      // ============================================================
+      // 13. INIT
+      // ============================================================
+      (async () => {
+        setupPWA();
+        await idbLoadAllMeta();
+        renderPrograms();
+        renderFilters();
+        renderLibrary();
+        populateBuilderSelect();
+        renderBuilderItems();
+        renderSavedCustom();
+        renderMediaList();
+        renderProgress();
+      })();
+    });
+  </script>
+<footer style="text-align:center;font-size:11px;opacity:.6;padding:16px 16px 90px">Data dan animasi © <a href="https://movekit.com" style="color:inherit">MoveKit</a>. Media hanya untuk pemakaian pribadi non-komersial.</footer>
+</body>
+</html>
