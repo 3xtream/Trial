@@ -2219,6 +2219,36 @@
 
       function startWorkout(prog) {
         if (!prog || !prog.items || !prog.items.length) return;
+        const box = document.createElement('div');
+        box.className = 'modal-backdrop open';
+        box.setAttribute('role', 'dialog');
+        box.setAttribute('aria-modal', 'true');
+        const rows = prog.items.map((it, i) => {
+          const ex = getEx(it.id);
+          if (!ex) return '';
+          const slug = window.MK_MEDIA[it.id];
+          const mode = it.mode || ex.mode;
+          return `<li style="display:flex;gap:10px;align-items:center;">
+            <span style="width:20px;color:var(--muted);">${i + 1}</span>
+            ${slug ? `<img src="images/${slug}.webp" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:8px;background:#fff;">` : '<span style="width:52px;"></span>'}
+            <span style="flex:1;color:#fff;font-weight:700;">${ex.name}</span>
+            <span style="color:var(--emerald);font-weight:700;">${it.value || ex.value}${mode === 'reps' ? 'x' : ' dtk'}</span></li>`;
+        }).join('');
+        box.innerHTML = `<div class="modal-box" style="display:flex;flex-direction:column;gap:12px;max-height:85vh;">
+          <h3 style="color:#fff;"></h3>
+          <p style="color:var(--muted);font-size:13px;">${prog.items.length} gerakan, ${prog.rounds || 1} putaran, istirahat ${prog.rest || 20} detik</p>
+          <ol style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:0;">${rows}</ol>
+          <button type="button" class="btn btn-primary btn-block" data-go>Start</button>
+          <button type="button" class="btn btn-secondary btn-block" data-cancel>Batal</button></div>`;
+        box.querySelector('h3').textContent = prog.name;
+        box.querySelector('[data-go]').onclick = () => { box.remove(); beginWorkout(prog); };
+        box.querySelector('[data-cancel]').onclick = () => box.remove();
+        document.body.appendChild(box);
+        box.querySelector('[data-go]').focus();
+      }
+
+      function beginWorkout(prog) {
+        if (!prog || !prog.items || !prog.items.length) return;
         const queue = buildQueue(prog);
         playerState = {
           prog,

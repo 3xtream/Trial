@@ -1,4 +1,4 @@
-const SHELL='wk-shell-v1',MEDIA='wk-media';
+const SHELL='wk-shell-v2',MEDIA='wk-media';
 const FILES=['./','index.html','data.js','manifest.webmanifest','icons/192.png','icons/512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==SHELL&&n!==MEDIA).map(n=>caches.delete(n)))).then(()=>clients.claim())));
