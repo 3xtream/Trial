@@ -864,6 +864,11 @@
       .grid-exercises { grid-template-columns: repeat(3, 1fr); }
       .builder-grid { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
     }
+    [style*="font-size:11px"], .badge { font-size:13px !important; }
+    [style*="font-size:12px"] { font-size:14px !important; }
+    .btn { min-height:44px; }
+    .mobile-nav { grid-template-columns:repeat(4,1fr) !important; }
+    .mobile-nav .nav-btn { font-size:13px; }
   </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#090d16">
@@ -2187,40 +2192,76 @@
       // 10. TAB 5: PROGRESS & HISTORY
       // ============================================================
       function calcStreak(logs) {
-        if (!logs.length) return 0;
         const days = new Set(logs.map(l => new Date(l.date).toDateString()));
-        let streak = 0;
         const d = new Date();
-        while (days.has(d.toDateString())) {
-          streak++;
-          d.setDate(d.getDate() - 1);
-        }
-        return streak;
+        if (!days.has(d.toDateString())) d.setDate(d.getDate() - 1);
+        let n = 0;
+        while (days.has(d.toDateString())) { n++; d.setDate(d.getDate() - 1); }
+        return n;
       }
-
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const REG = { chest: 'Dada', back: 'Punggung', shoulders: 'Bahu', triceps: 'Trisep', abs: 'Perut', quads: 'Paha depan', glutes: 'Bokong', hamstrings: 'Paha belakang', calves: 'Betis' };
+      function weekStart(ago = 0) {
+        const d = new Date(); d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() - (d.getDay() + 6) % 7 - ago * 7);
+        return d;
+      }
+      const inWeek = ago => historyLog.filter(l => { const t = new Date(l.date); return t >= weekStart(ago) && t < weekStart(ago - 1); });
+      function tally(logs, fn) {
+        const out = {};
+        logs.forEach(l => (l.sets || []).forEach(s => { const ex = getEx(s.id); if (ex) fn(out, s, ex); }));
+        return out;
+      }
+      function renderHome() {
+        const box = document.getElementById('tab-home');
+        if (!box) return;
+        const target = loadJSON('workoutku_v4_target', 3);
+        const week = inWeek(0);
+        const last = historyLog[historyLog.length - 1];
+        const at = last ? customPrograms.findIndex(p => p.name === last.name) : -1;
+        const next = customPrograms[(at + 1) % (customPrograms.length || 1)];
+        const muscles = tally(week, (o, s, ex) => ex.regionsP.forEach(r => o[r] = (o[r] || 0) + 1));
+        const reps = (o, s, ex) => { if (s.mode === 'reps') o[ex.name] = (o[ex.name] || 0) + s.value; };
+        const now = tally(week, reps), prev = tally(inWeek(1), reps);
+        const diff = Object.keys(now).filter(k => prev[k]).slice(0, 4);
+        const missing = Object.keys(REG).filter(k => !muscles[k]).map(k => REG[k]);
+        const card = (title, body) => `<div class="card"><h3 style="color:#fff;">${title}</h3>${body}</div>`;
+        box.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px;">
+          ${next ? `<button type="button" class="btn btn-primary btn-block" data-h-start style="padding:16px;">Mulai latihan: ${esc(next.name)}</button>` : '<div class="empty-state">Belum ada program. Buat di menu Latihan.</div>'}
+          ${card(`Minggu ini: ${week.length} dari ${target} sesi`, `<progress max="${target}" value="${week.length}" style="width:100%;height:14px;"></progress>
+            <label>Target per minggu <select data-h-target>${[1,2,3,4,5,6,7].map(n => `<option ${n === target ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+            <p>Streak ${calcStreak(historyLog)} hari</p>`)}
+          ${card('Set per otot minggu ini', Object.entries(REG).map(([k, n]) => `<div style="display:flex;gap:8px;align-items:center;"><span style="width:110px;">${n}</span><progress max="10" value="${muscles[k] || 0}" style="flex:1;"></progress><span>${muscles[k] || 0}/10</span></div>`).join(''))}
+          ${card('Dibanding minggu lalu', diff.map(k => `<p>${esc(k)}: ${prev[k]} → ${now[k]} repetisi</p>`).join('') || '<p>Perbandingan muncul setelah gerakan yang sama dilatih dua minggu.</p>')}
+          ${card('Saran', `<p>${missing.length ? 'Belum dilatih minggu ini: ' + missing.join(', ') + '.' : 'Semua kelompok otot sudah dilatih minggu ini.'}</p>`)}
+          <button type="button" class="btn btn-secondary" data-h-set>Pengaturan media</button></div>`;
+        box.querySelector('[data-h-start]')?.addEventListener('click', () => startWorkout(next));
+        box.querySelector('[data-h-target]').addEventListener('change', e => { saveJSON('workoutku_v4_target', +e.target.value); renderHome(); });
+        box.querySelector('[data-h-set]').addEventListener('click', () => switchTab('media'));
+      }
       function renderProgress() {
         document.getElementById('stat-sessions').textContent = historyLog.length;
-        const mins = historyLog.reduce((s, l) => s + (l.minutes || 0), 0);
-        document.getElementById('stat-minutes').textContent = mins;
+        document.getElementById('stat-minutes').textContent = historyLog.reduce((s, l) => s + (l.minutes || 0), 0);
         document.getElementById('stat-streak').textContent = calcStreak(historyLog);
-
         const list = document.getElementById('history-list');
-        if (!historyLog.length) {
-          list.innerHTML = '<div class="empty-state">Belum ada sesi latihan selesai. Mulai program di tab <b>Program</b>!</div>';
-          return;
-        }
-        list.innerHTML = historyLog.slice().reverse().map(l => `
-          <div class="history-item">
-            <div>
-              <strong style="font-size:14px; color:#fff;">${l.name}</strong>
-              <p style="font-size:11px; color:var(--muted);">${new Date(l.date).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</p>
-            </div>
-            <span class="badge badge-emerald">${l.minutes} mnt</span>
-          </div>
-        `).join('');
+        list.innerHTML = historyLog.map((l, i) => {
+          const sum = tally([l], (o, s, ex) => (o[ex.name] = o[ex.name] || []).push(s.value + (s.mode === 'reps' ? 'x' : ' dtk')));
+          return `<div class="history-item"><div><strong style="color:#fff;">${esc(l.name)}</strong>
+            <p>${new Date(l.date).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}, ${+l.minutes || 0} mnt</p>
+            <details><summary>Detail</summary>${Object.entries(sum).map(([n, v]) => `<p>${esc(n)}: ${esc(v.join(', '))}</p>`).join('') || '<p>Tidak ada detail.</p>'}</details></div>
+            <button type="button" class="btn btn-danger btn-sm" data-h-del="${i}">Hapus</button></div>`;
+        }).reverse().join('') || '<div class="empty-state">Belum ada sesi. Mulai dari menu Beranda.</div>';
+        list.querySelectorAll('[data-h-del]').forEach(b => b.addEventListener('click', () => {
+          if (!confirm('Hapus sesi ini?')) return;
+          historyLog.splice(+b.dataset.hDel, 1);
+          saveJSON(STORAGE_HISTORY, historyLog);
+          renderProgress();
+        }));
+        renderHome();
       }
 
       document.getElementById('btn-clear-history').addEventListener('click', () => {
+        if (!confirm('Hapus semua riwayat latihan?')) return;
         historyLog = [];
         saveJSON(STORAGE_HISTORY, historyLog);
         renderProgress();
@@ -2290,7 +2331,9 @@
           paused: false,
           remaining: 0,
           total: 0,
-          startedAt: Date.now()
+          startedAt: Date.now(),
+          done: {},
+          active: 0
         };
         document.getElementById('player-active-body').style.display = 'flex';
         document.getElementById('player-done-body').style.display = 'none';
@@ -2400,6 +2443,7 @@
         playerTimer = setInterval(() => {
           if (!playerState || playerState.paused) return;
           playerState.remaining -= 1;
+          if (playerState.remaining <= 0) markDone();
           if (playerState.remaining <= 3 && playerState.remaining > 0) {
             playBeep(720, 0.08);
           }
@@ -2414,22 +2458,30 @@
         }, 1000);
       }
 
+      function markDone() {
+        const step = playerState && playerState.queue[playerState.index];
+        if (!step || step.type !== 'work') return;
+        const value = step.mode === 'seconds' ? playerState.total - playerState.remaining : step.value;
+        if (value > 0) playerState.done[playerState.index] = { id: step.exId, mode: step.mode, value };
+      }
+      function saveSession() {
+        const sets = Object.values(playerState.done);
+        if (!sets.length) return false;
+        historyLog.push({ name: playerState.prog.name, minutes: Math.max(1, Math.round(playerState.active / 60)), date: new Date().toISOString(), sets });
+        saveJSON(STORAGE_HISTORY, historyLog);
+        renderProgress();
+        return true;
+      }
+
       function finishWorkout() {
         clearPlayerTimer();
         playBeep(880, 0.14);
         setTimeout(() => playBeep(1100, 0.2), 160);
-        const mins = Math.max(1, Math.round((Date.now() - playerState.startedAt) / 60000));
-        historyLog.push({
-          name: playerState.prog.name,
-          minutes: mins,
-          date: new Date().toISOString()
-        });
-        saveJSON(STORAGE_HISTORY, historyLog);
-        renderProgress();
+        const saved = saveSession();
         document.getElementById('player-progress-bar').style.width = '100%';
         document.getElementById('player-active-body').style.display = 'none';
         document.getElementById('player-done-body').style.display = 'flex';
-        document.getElementById('player-done-summary').textContent = `Kamu menyelesaikan "${playerState.prog.name}" dalam ±${mins} menit. Progres tersimpan!`;
+        document.getElementById('player-done-summary').textContent = saved ? 'Sesi tersimpan di Progres.' : 'Tidak ada set yang diselesaikan, jadi sesi tidak dicatat.';
       }
 
       function closePlayer() {
@@ -2442,15 +2494,38 @@
         playerState = null;
       }
 
-      document.getElementById('player-exit-btn').addEventListener('click', closePlayer);
+      setInterval(() => { if (playerState && !playerState.paused) playerState.active++; }, 1000);
+      function askExit() {
+        if (!playerState || !Object.keys(playerState.done).length || document.getElementById('player-done-body').style.display === 'flex') return closePlayer();
+        const was = playerState.paused;
+        playerState.paused = true;
+        const box = document.createElement('div');
+        box.className = 'modal-backdrop open';
+        box.style.zIndex = 200;
+        box.innerHTML = `<div class="modal-box" style="display:flex;flex-direction:column;gap:10px;"><h3 style="color:#fff;">Keluar dari latihan?</h3>
+          <button type="button" class="btn btn-primary" data-x="go">Lanjutkan latihan</button>
+          <button type="button" class="btn btn-secondary" data-x="save">Simpan sebagian lalu keluar</button>
+          <button type="button" class="btn btn-danger" data-x="drop">Keluar tanpa menyimpan</button></div>`;
+        box.onclick = e => {
+          const x = e.target.dataset.x;
+          if (!x) return;
+          box.remove();
+          if (x === 'go') { playerState.paused = was; return; }
+          if (x === 'save') saveSession();
+          closePlayer();
+        };
+        document.body.appendChild(box);
+      }
+      document.getElementById('player-exit-btn').addEventListener('click', askExit);
       document.getElementById('player-done-close-btn').addEventListener('click', () => {
         closePlayer();
-        switchTab('programs');
+        switchTab('home');
       });
 
       document.getElementById('player-complete-btn').addEventListener('click', () => {
         if (!playerState) return;
         playBeep(660, 0.08);
+        markDone();
         playerState.index += 1;
         loadPlayerStep();
       });
@@ -2501,6 +2576,67 @@
       }
 
       // ============================================================
+      // NAV DAN PICKER
+      function initUpgrade() {
+        document.querySelector('main').insertAdjacentHTML('afterbegin', '<section id="tab-home" class="tab-panel"></section>');
+        document.querySelectorAll('.desktop-nav, .mobile-nav').forEach(nav => {
+          nav.querySelectorAll('[data-tab="builder"], [data-tab="media"]').forEach(b => b.remove());
+          const first = nav.querySelector('[data-tab="programs"]');
+          const home = first.cloneNode(true);
+          home.dataset.tab = 'home';
+          const put = (b, t) => { const s = b.querySelector('span'); (s || b).textContent = t; };
+          put(home, 'Beranda'); put(first, 'Latihan');
+          home.addEventListener('click', () => switchTab('home'));
+          nav.prepend(home);
+        });
+        document.getElementById('programs-grid').insertAdjacentHTML('beforebegin', '<button type="button" class="btn btn-sky btn-block" id="btn-new-prog" style="margin-bottom:12px;">Buat program sendiri</button>');
+        document.getElementById('btn-new-prog').addEventListener('click', () => switchTab('builder'));
+        const sel = document.getElementById('custom-add-select');
+        sel.insertAdjacentHTML('beforebegin', '<input type="search" id="pick-q" placeholder="Cari nama atau otot, mis. dada" style="width:100%;min-height:44px;margin-bottom:8px;"><img id="pick-img" alt="" style="width:96px;border-radius:10px;background:#fff;display:block;margin-bottom:8px;">');
+        const preview = () => { const s = window.MK_MEDIA[sel.value]; const img = document.getElementById('pick-img'); img.hidden = !s; if (s) img.src = `images/${s}.webp`; };
+        document.getElementById('pick-q').addEventListener('input', e => {
+          const q = e.target.value.trim().toLowerCase();
+          sel.innerHTML = EXERCISES.filter(x => [x.name, x.search, x.category, ...x.primary].join(' ').toLowerCase().includes(q)).map(x => `<option value="${x.id}">${x.name} (${x.category})</option>`).join('');
+          preview();
+        });
+        sel.addEventListener('change', preview);
+        preview();
+        const backup = document.createElement('div');
+        backup.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;';
+        backup.innerHTML = '<button type="button" class="btn btn-secondary">Ekspor data</button><label>Impor data <input type="file" accept="application/json"></label>';
+        document.getElementById('tab-progress').appendChild(backup);
+        backup.querySelector('button').onclick = () => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([JSON.stringify({ history: historyLog, programs: customPrograms })], { type: 'application/json' }));
+          a.download = 'workoutku-backup.json';
+          a.click();
+        };
+        backup.querySelector('input').onchange = async e => {
+          try {
+            const d = JSON.parse(await e.target.files[0].text());
+            if (!Array.isArray(d.history) || !Array.isArray(d.programs)) throw 0;
+            if (!confirm('Ganti riwayat dan program dengan isi cadangan?')) return;
+            saveJSON(STORAGE_HISTORY, d.history); saveJSON(STORAGE_CUSTOM, d.programs);
+            location.reload();
+          } catch (_) { showToast('File cadangan tidak valid'); }
+        };
+        // Tombol Back menutup pop-up lebih dulu
+        const top = () => [...document.querySelectorAll('.modal-backdrop.open')].pop() || document.querySelector('.player-overlay.open');
+        document.addEventListener('click', () => setTimeout(() => { if (top() && !history.state?.ov) history.pushState({ ov: 1 }, ''); }));
+        window.addEventListener('popstate', () => {
+          const el = top();
+          if (!el) return;
+          if (el.id === 'detail-modal') closeDetailModal();
+          else if (el.id === 'player-overlay') askExit();
+          else if (el.querySelector('[data-x="go"]')) el.querySelector('[data-x="go"]').click();
+          else el.remove();
+          if (top()) history.pushState({ ov: 1 }, '');
+        });
+        renderHome();
+        switchTab('home');
+      }
+
+      // ============================================================
       // 13. INIT
       // ============================================================
       (async () => {
@@ -2514,6 +2650,7 @@
         renderSavedCustom();
         renderMediaList();
         renderProgress();
+        initUpgrade();
       })();
     });
   </script>
