@@ -1161,6 +1161,7 @@
   <div id="toast" class="toast" role="status"></div>
 
   <script src="data.js"></script>
+  <script src="coach.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       // ============================================================
@@ -2027,7 +2028,9 @@
         if (editingCustomId) {
           const idx = customPrograms.findIndex(p => p.id === editingCustomId);
           if (idx >= 0) {
-            customPrograms[idx] = { id: editingCustomId, name, rounds, rest, items: builderItems.map(i => ({ ...i })) };
+            const next = { ...customPrograms[idx], id: editingCustomId, name, rounds, rest, items: builderItems.map(i => ({ ...i })) };
+            if (!wkAllow(customPrograms[idx], next)) return;
+            customPrograms[idx] = next;
           }
           editingCustomId = null;
           showToast('Program diperbarui!');
@@ -2231,7 +2234,7 @@
           ${card(`Minggu ini: ${week.length} dari ${target} sesi`, `<progress max="${target}" value="${week.length}" style="width:100%;height:14px;"></progress>
             <label>Target per minggu <select data-h-target>${[1,2,3,4,5,6,7].map(n => `<option ${n === target ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
             <p>Streak ${calcStreak(historyLog)} hari</p>`)}
-          ${card('Set per otot minggu ini', Object.entries(REG).map(([k, n]) => `<div style="display:flex;gap:8px;align-items:center;"><span style="width:110px;">${n}</span><progress max="10" value="${muscles[k] || 0}" style="flex:1;"></progress><span>${muscles[k] || 0}/10</span></div>`).join(''))}
+          ${card('Set per otot minggu ini (target 8–16)', Object.entries(REG).map(([k, n]) => `<div style="display:flex;gap:8px;align-items:center;"><span style="width:110px;">${n}</span><progress max="16" value="${muscles[k] || 0}" style="flex:1;"></progress><span>${muscles[k] || 0} set</span></div>`).join(''))}
           ${card('Dibanding minggu lalu', diff.map(k => `<p>${esc(k)}: ${prev[k]} → ${now[k]} repetisi</p>`).join('') || '<p>Perbandingan muncul setelah gerakan yang sama dilatih dua minggu.</p>')}
           ${card('Saran', `<p>${missing.length ? 'Belum dilatih minggu ini: ' + missing.join(', ') + '.' : 'Semua kelompok otot sudah dilatih minggu ini.'}</p>`)}
           <button type="button" class="btn btn-secondary" data-h-set>Pengaturan media</button></div>`;
@@ -2248,7 +2251,7 @@
           const sum = tally([l], (o, s, ex) => (o[ex.name] = o[ex.name] || []).push(s.value + (s.mode === 'reps' ? 'x' : ' dtk')));
           return `<div class="history-item"><div><strong style="color:#fff;">${esc(l.name)}</strong>
             <p>${new Date(l.date).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}, ${+l.minutes || 0} mnt</p>
-            <details><summary>Detail</summary>${Object.entries(sum).map(([n, v]) => `<p>${esc(n)}: ${esc(v.join(', '))}</p>`).join('') || '<p>Tidak ada detail.</p>'}</details></div>
+            <details><summary>Detail</summary>${Object.entries(sum).map(([n, v]) => `<p>${esc(n)}: ${esc(v.join(', '))}</p>`).join('') || '<p>Tidak ada detail.</p>'}${(l.log || []).map(x => `<p>${esc(getEx(x.id)?.name)}: ${+x.reps}${x.mode === 'reps' ? 'x' : ' dtk'}, ${+x.kg} kg, RPE ${+x.rpe}</p>`).join('')}</details></div>
             <button type="button" class="btn btn-danger btn-sm" data-h-del="${i}">Hapus</button></div>`;
         }).reverse().join('') || '<div class="empty-state">Belum ada sesi. Mulai dari menu Beranda.</div>';
         list.querySelectorAll('[data-h-del]').forEach(b => b.addEventListener('click', () => {
@@ -2293,6 +2296,7 @@
 
       function startWorkout(prog) {
         if (!prog || !prog.items || !prog.items.length) return;
+        prog = JSON.parse(JSON.stringify(prog));
         const box = document.createElement('div');
         box.className = 'modal-backdrop open';
         box.setAttribute('role', 'dialog');
@@ -2318,6 +2322,7 @@
         box.querySelector('[data-go]').onclick = () => { box.remove(); beginWorkout(prog); };
         box.querySelector('[data-cancel]').onclick = () => box.remove();
         document.body.appendChild(box);
+        wkPreview(box, prog);
         box.querySelector('[data-go]').focus();
       }
 
@@ -2467,7 +2472,8 @@
       function saveSession() {
         const sets = Object.values(playerState.done);
         if (!sets.length) return false;
-        historyLog.push({ name: playerState.prog.name, minutes: Math.max(1, Math.round(playerState.active / 60)), date: new Date().toISOString(), sets });
+        historyLog.push({ name: playerState.prog.name, minutes: Math.max(1, Math.round(playerState.active / 60)), date: new Date().toISOString(), sets, progId: playerState.prog.id });
+        wkLog(historyLog[historyLog.length - 1]);
         saveJSON(STORAGE_HISTORY, historyLog);
         renderProgress();
         return true;
@@ -2633,6 +2639,14 @@
           if (top()) history.pushState({ ov: 1 }, '');
         });
         renderHome();
+        window.WK = {
+          EXERCISES, REG, getEx,
+          history: () => historyLog,
+          programs: () => customPrograms,
+          save() { saveJSON(STORAGE_HISTORY, historyLog); saveJSON(STORAGE_CUSTOM, customPrograms); renderProgress(); renderPrograms(); renderSavedCustom(); },
+          add(list) { customPrograms.push(...list); this.save(); }
+        };
+        wkInit();
         switchTab('home');
       }
 
